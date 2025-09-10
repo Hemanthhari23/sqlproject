@@ -1,0 +1,238 @@
+create database instaproject;
+use instaproject;
+
+create table users(id int primary key auto_increment,
+		  user_name varchar(250) not null unique,
+		  email varchar(250) not null,
+		  mobile varchar(10) not null check(length(mobile)=10),
+		  created_at timestamp default now());
+
+create table photos(id int primary key auto_increment,
+		   image_url varchar(250) not null unique,
+		   user_id int not null,
+		   created_at timestamp default now(),
+		   foreign key(user_id) references users(id));
+
+create table likes(user_id int not null, photo_id int not null,
+		  created_at timestamp default now(),
+		  foreign key(user_id) references users(id),
+		  foreign key(photo_id) references photos(id),
+		  primary key(user_id,photo_id));
+
+create table comments(id int primary key auto_increment,
+		      c_text text not null,
+		      photo_id int not null,
+		      user_id int not null,
+		      created_at timestamp default now(),
+		      foreign key(photo_id) references photos(id),
+		      foreign key(user_id) references users(id));
+
+
+create table follows(follower_id int not null,followe_id int not null,
+		     created_at timestamp default now(),
+		     foreign key(follower_id) references users(id),
+		     foreign key(followe_id) references users(id),
+		     primary key(follower_id,followe_id));
+
+insert into users(user_name,email,mobile) values('hacker_vasu','vasuhacker@gmail.com','9988775544');
+
+
+insert into users(user_name,email,mobile) values('pra_bash_rebel','rebelbash@gmail.com','8500075000');
+
+insert into users(user_name,email,mobile) values('kalapana_queen','unique_queen@gmail.com','7569900800');
+
+insert into users(user_name,email,mobile) values('gowtham_mptc','powerstar_mptc@gmail.com','9100560143');
+
+
+insert into users(user_name,email,mobile) values('rashmika_little_princess','princess_rashmika@gmail.com','9700856956');
+
+insert into users(user_name,email,mobile) values('bapatla_prince','prince_bapatla@gmail.com','9600075000');
+
+insert into users(user_name,email,mobile) values('prasad_harihara','veera_prasad@gmail.com','8500074745');
+
+
+insert into users(user_name,email,mobile) values('pilli_venkata-simha','simhavenkat@gmail.com','9640123143');
+
+
+insert into users(user_name,email,mobile) values('trendy_joel','hearthacker@gmail.com','7500096000');
+
+
+insert into users(user_name,email,mobile) values('tiger_nayeem','juniortigernayeem@gmail.com','9550950143');
+
+
+//Follows Table Data
+
+insert into follows(follower_id,followe_id) values(6,4),(6,3),(6,7),(6,2),
+						  (4,10),(4,9),(4,5),(4,1),(4,7),
+						  (1,4),(1,6),
+						  (5,3),(5,6),(5,10),
+						  (2,3),(2,5),(2,6),(2,9),
+						  (9,6),(9,4),(9,5);
+
+
+Query - 1 Number of followers of all users
+
+select u.id, u.user_name, count(f.follower_id) from users u LEFT JOIN follows f on u.id=f.followe_id group by u.id;
+
+Query - 2 Number of followe's of all users
+
+select u.id, u.user_name, count(f.followe_id) from users u LEFT JOIN follows f on u.id=f.follower_id group by u.id;
+
+Query - 3 Users with zero followers of all users
+
+select u.id, u.user_name, count(f.follower_id) from users u LEFT JOIN follows f on u.id=f.followe_id where f.followe_id is null group by u.id ;
+
+Query - 4 Users with atleast one followers;
+
+select u.id, u.user_name, count(f.follower_id) from users u LEFT JOIN follows f on u.id=f.followe_id where f.followe_id is not null group by u.id ;
+
+Query - 5 Users who did not follow anyone(followe count = 0)
+
+select u.id, u.user_name, count(f.followe_id) from users u LEFT JOIN follows f on u.id=f.follower_id where f.follower_id is null group by u.id;
+
+Query - 6 Users  who follows atleast one follower
+
+select u.id, u.user_name, count(f.followe_id) from users u LEFT JOIN follows f on u.id=f.follower_id where f.follower_id is not null group by u.id;
+
+Query - 7 Number of followers, followe's of all users.
+
+select u.id, u.user_name, count(distinct f1.follower_id), count(distinct f2.followe_id) from users u LEFT JOIN follows f1 on u.id=f1.followe_id LEFT JOIN follows f2 on u.id = f2.follower_id group by u.id;
+
+
+//Photos Table Data
+
+insert into photos(image_url,user_id) values('one.com',1),('two.com',2),('tree.com',3),('foo.com',4),('xyz.com',7),('abc.com',10),('mno.com',1),('xxyyzz.com',2),('abcxyz',4),('xyzabc',4),('mnoxyzabc',4);
+
+Query - 8 Write to query to find number of photos uploaded by each user
+
+select u.id, u.user_name,count(p.user_id) from users u LEFT JOIN photos p on u.id=p.user_id group by u.id order by u.id;
+
+Query - 9 Write a query to findout users who uploaded one photo
+
+select u.id, u.user_name,count(p.user_id) from users u LEFT JOIN photos p on u.id=p.user_id where p.user_id is not null group by u.id order by u.id;
+
+Query - 10 Write a query to findout users who not uploaded one photo
+
+select u.id, u.user_name,count(p.user_id) from users u LEFT JOIN photos p on u.id=p.user_id where p.user_id is null group by u.id order by u.id;
+
+
+//Likes Table Data
+
+insert into likes(user_id,photo_id) values(1,2),(1,4),(1,5),(1,7),(1,8),(1,9),(1,11),(1,10),
+					  (2,1),(2,3),(2,6),(2,7),(2,11),
+					  (3,1),(3,2),(3,3),(3,4),(3,10),(3,11),
+					  (4,3),(4,6),(4,9),
+					  (7,3),(7,8),(7,9),(7,11),
+					  (9,2),(9,4),(9,6),(9,9),(9,10),(9,11),
+					  (10,1),(10,2),(10,3),(10,4),(10,5),(10,6),(10,7),(10,10);
+
+Query - 11 write a query to count number of likes per each photo
+
+select p.id,count(l.photo_id) from photos p left join likes l on p.id=l.photo_id group by p.id;
+
+
+Query - 12 write a query to find photos which are having zero likes
+
+select p.id,count(l.photo_id) from photos p left join likes l on p.id=l.photo_id where l.photo_id is null group by p.id;
+
+Query - 13 write a query to find photos which are having atleast one likes
+
+select p.id,count(l.photo_id) from photos p left join likes l on p.id=l.photo_id where l.photo_id is not null group by p.id;
+
+
+
+Query - 14 write a query to count number of likes by each user.
+
+select u.id, count(l.user_id) from users u left join likes l on u.id=l.user_id group by u.id;
+
+Query - 15 write a query to find users who did not like atleast photo
+
+select u.id, count(l.user_id) from users u left join likes l on u.id=l.user_id where l.user_id is null group by u.id;
+
+Query - 16 write a query to find users who like atleast one photo
+
+select u.id, count(l.user_id) from users u left join likes l on u.id=l.user_id where l.user_id is not null group by u.id;
+
+Query - 17 Write a query to find users who like their own photo
+
+select distinct p.user_id from photos p join likes l on p.id=l.photo_id and p.user_id=l.user_id;
+
+//Comments Table Data
+
+INSERT INTO comments (c_text, photo_id, user_id, created_at) VALUES
+('Awesome shot', 1, 2, '2025-09-08 16:05:00'),
+('Love this click', 1, 3, '2025-09-08 16:25:00'),
+('Nice one!', 2, 1, '2025-09-08 17:10:00'),
+('Cool vibes', 3, 5, '2025-09-08 18:00:00'),
+('Sharp details', 4, 6, '2025-09-08 18:45:00'),
+('Creative angle', 6, 10, '2025-09-09 10:10:00'),
+('Well framed', 7, 2, '2025-09-09 11:30:00'),
+('Epic vibes', 8, 7, '2025-09-09 12:15:00'),
+('Looks amazing', 9, 9, '2025-09-09 13:20:00'),
+('Legendary shot', 10, 3, '2025-09-09 14:00:00'),
+('This is cool', 1, 9, '2025-09-10 09:05:00'),
+('Great capture', 2, 6, '2025-09-10 09:50:00'),
+('Classic moment', 3, 1, '2025-09-10 10:40:00'),
+('Really nice', 4, 2, '2025-09-10 11:30:00'),
+('High quality', 6, 7, '2025-09-10 12:15:00'),
+('Very creative', 7, 10, '2025-09-10 13:20:00'),
+('Nice memory', 8, 5, '2025-09-10 14:10:00'),
+('Perfect lighting', 9, 2, '2025-09-10 15:05:00'),
+('Amazing shot', 10, 1, '2025-09-10 16:00:00'),
+('So aesthetic', 1, 6, '2025-09-11 09:20:00'),
+('Tiger mode', 2, 10, '2025-09-11 10:15:00'),
+('Epic one', 3, 9, '2025-09-11 11:00:00'),
+('Good vibes', 4, 5, '2025-09-11 11:40:00'),
+('Beautiful pic', 6, 3, '2025-09-11 12:30:00'),
+('Lovely shot', 7, 1, '2025-09-11 13:15:00'),
+('Superb clarity', 8, 2, '2025-09-11 14:00:00'),
+('Nice background', 9, 10, '2025-09-11 15:10:00'),
+('Wonderful shot', 10, 7, '2025-09-11 16:20:00'),
+('Cool style', 1, 5, '2025-09-12 09:30:00'),
+('Elegant frame', 2, 3, '2025-09-12 10:10:00');
+
+//Duplicate Record for Comments Table
+insert into comments(c_text,photo_id,user_id) values('Awesome shot',1,2);
+
+
+query 18: write a query to count the number of comments posted by each user;
+answer: select u.id,count(c.user_id) from users u left join comments c on u.id = c.user_id group by u.id;
+
+
+query 19: write a query to number of comments each photo got;
+answer: select p.id as photo_id,count(c.photo_id) from photos p left join comments c on p.id = c.photo_id group by p.id;
+
+query 20: Write a query to display the user who has not commented;
+answer: select u.id,count(c.user_id) from users u left join comments c on u.id = c.user_id where c.user_id is null group by u.id;
+
+query 21: Write a query to find the photos which has not got any comments; 
+answer: select p.id,count(c.photo_id) from photos p left join comments c on p.id = c.photo_id where c.photo_id is null group by p.id;
+
+query 22: Write a query to find the photos which atleast got 3 comments;
+answer: select p.id,count(c.photo_id) from photos p left join comments c on p.id = c.photo_id group by p.id having count(c.photo_id) >= 3;
+
+query 23: Write a query to find the users who atleast commented twice;
+answer: select u.id,count(c.user_id) from users u left join comments c on u.id = c.user_id group by u.id having count(c.user_id) >= 2;
+
+query 24: Write a query to find the count of photos,likes and comments of each user;
+answer:
+
+SELECT u.id,
+       u.user_name,
+       COUNT(DISTINCT p.id) AS photo_count,
+       COUNT(DISTINCT l.photo_id) AS total_likes_received,
+       COUNT(DISTINCT c.id) AS total_comments_received
+       FROM users u
+       LEFT JOIN photos p ON u.id = p.user_id
+       LEFT JOIN likes l on u.id = l.user_id
+       LEFT JOIN comments c on u.id = c.user_id
+       GROUP BY u.id;
+
+
+
+query 25: Write a query to find the same comment posted by same user for the same photo
+select u.id,c.c_text,count(*) from comments c left join users u on c.user_id=u.id left join photos p on c.photo_id =p.id group by u.id,c.c_text having count(*)>1 order by u.id;
+
+select u.id,c.c_text,count(*) from photos p left join users u on p.user_id=u.id left join comments c on p.id=c.photo_id group by u.id,c.c_text having count(*)>1 order by u.id;
+
+
